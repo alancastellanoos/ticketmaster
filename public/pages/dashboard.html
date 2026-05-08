@@ -3,19 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TicketMaster — Dashboard</title>
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Kultura — CUTonala</title>
   <link rel="stylesheet" href="/css/styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body { background: var(--gray-50); }
 
+    /* ── ANNOUNCEMENT BAR ───────────────────────────────────────── */
+    .announcement-bar {
+      background: var(--black);
+      color: rgba(255,255,255,.75);
+      text-align: center;
+      padding: 7px 16px;
+      font-size: .73rem;
+      font-weight: 500;
+      letter-spacing: .03em;
+      position: relative;
+      overflow: hidden;
+    }
+    .announcement-bar .promo-tag {
+      display: inline-block;
+      background: var(--white);
+      color: var(--black);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .announcement-bar .dot {
+      display: inline-block;
+      width: 3px; height: 3px;
+      background: rgba(255,255,255,.3);
+      border-radius: 50%;
+      margin: 0 8px;
+      vertical-align: middle;
+    }
+    @media (max-width: 600px) {
+      .announcement-bar .dot,
+      .announcement-bar .hide-mobile { display: none; }
+    }
+
+    /* ── LAYOUT ─────────────────────────────────────────────────── */
     .main-layout {
       display: grid;
       grid-template-columns: 240px 1fr;
       min-height: calc(100vh - 60px);
     }
 
-    /* SIDEBAR */
+    /* ── SIDEBAR ─────────────────────────────────────────────────── */
     .sidebar {
       background: var(--white);
       border-right: 1px solid var(--gray-100);
@@ -25,7 +65,6 @@
       height: calc(100vh - 60px);
       overflow-y: auto;
     }
-
     .sidebar-section-label {
       font-size: .68rem;
       font-weight: 600;
@@ -37,64 +76,59 @@
       margin-top: 20px;
     }
     .sidebar-section-label:first-child { margin-top: 0; }
-
     .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
-
     .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      display: flex; align-items: center; gap: 10px;
       padding: 9px 12px;
       border-radius: var(--radius-sm);
-      font-size: .875rem;
-      font-weight: 500;
+      font-size: .875rem; font-weight: 500;
       color: var(--gray-600);
       cursor: pointer;
       transition: all var(--transition);
-      border: none;
-      background: none;
-      width: 100%;
-      text-align: left;
+      border: none; background: none;
+      width: 100%; text-align: left;
+      -webkit-tap-highlight-color: transparent;
     }
     .nav-item:hover  { background: var(--gray-50); color: var(--black); }
     .nav-item.active { background: var(--black);   color: var(--white); }
-
     .nav-item .nav-icon { width: 16px; height: 16px; opacity: .7; flex-shrink: 0; }
 
+    /* ── FILTER PILLS ────────────────────────────────────────────── */
     .filter-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
+      display: flex; gap: 6px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; margin-bottom: 20px;
+      padding-bottom: 2px;
     }
-
+    .filter-pills::-webkit-scrollbar { display: none; }
     .pill {
-      height: 30px;
-      padding: 0 14px;
+      height: 30px; padding: 0 14px;
       border: 1px solid var(--gray-200);
       border-radius: 999px;
-      font-size: .78rem;
-      font-weight: 500;
-      background: var(--white);
-      color: var(--gray-600);
-      cursor: pointer;
-      transition: all var(--transition);
+      font-size: .78rem; font-weight: 500;
+      background: var(--white); color: var(--gray-600);
+      cursor: pointer; transition: all var(--transition);
+      white-space: nowrap; flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
     }
     .pill:hover  { border-color: var(--black); color: var(--black); }
     .pill.active { background: var(--black); color: var(--white); border-color: var(--black); }
 
-    /* MAIN CONTENT */
-    .main-content { padding: 32px; min-height: 100%; }
-
-    .page-header { margin-bottom: 28px; }
-    .page-header h2 { margin-bottom: 4px; }
+    /* ── MAIN CONTENT ────────────────────────────────────────────── */
+    .main-content {
+      padding: 28px 28px;
+      min-height: 100%;
+      padding-bottom: 100px;
+    }
+    .page-header { margin-bottom: 20px; }
+    .page-header h2 { margin-bottom: 3px; }
     .page-header p  { font-size: .875rem; }
 
-    /* EVENT GRID */
+    /* ── EVENT GRID ──────────────────────────────────────────────── */
     .events-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
     }
 
     .event-card {
@@ -104,139 +138,239 @@
       overflow: hidden;
       cursor: pointer;
       transition: all var(--transition);
+      -webkit-tap-highlight-color: transparent;
     }
     .event-card:hover {
-      border-color: var(--gray-400);
+      border-color: var(--gray-300);
       box-shadow: var(--shadow);
       transform: translateY(-2px);
     }
+    .event-card:active { transform: scale(.98); }
 
-    .event-card-top {
-      height: 80px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 2.5rem;
-      letter-spacing: -.04em;
-      color: rgba(255,255,255,.15);
+    /* Imagen del evento */
+    .event-card-img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+      background: var(--gray-200);
     }
-    .event-card-top.teatro { background: var(--black); }
-    .event-card-top.cine   { background: var(--gray-800); }
-    .event-card-top.museo  { background: var(--gray-600); }
+    .event-card-top {
+      height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      letter-spacing: -.04em;
+      color: rgba(255,255,255,.12);
+      position: relative;
+    }
+    .event-card-top.teatro { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a18 100%); }
+    .event-card-top.cine   { background: linear-gradient(135deg, #2a2a28 0%, #1a1a18 100%); }
+    .event-card-top.museo  { background: linear-gradient(135deg, #5a5a58 0%, #3a3a38 100%); }
 
-    .event-card-body { padding: 18px 20px; }
+    /* Badge de precio gratis */
+    .free-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: #27ae60;
+      color: white;
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+    }
 
+    .event-card-body { padding: 14px 16px 10px; }
     .event-card-name {
       font-family: var(--font-display);
-      font-size: 1.05rem;
+      font-size: .98rem;
       color: var(--black);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       line-height: 1.3;
     }
-
     .event-meta {
-      font-size: .78rem;
-      color: var(--gray-400);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin-bottom: 14px;
+      font-size: .76rem; color: var(--gray-400);
+      display: flex; flex-direction: column; gap: 2px;
+      margin-bottom: 10px;
     }
+    .event-meta span { display: flex; align-items: center; gap: 5px; }
 
     .event-card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px;
       border-top: 1px solid var(--gray-50);
       background: var(--gray-50);
     }
+    .event-price        { font-family: var(--font-display); font-size: 1.05rem; color: var(--black); }
+    .event-price.gratis { color: #27ae60; }
+    .event-availability         { font-size: .72rem; color: var(--gray-400); }
+    .event-availability.low     { color: #e67e22; font-weight: 600; }
+    .event-availability.sold    { color: #e74c3c; font-weight: 600; }
 
-    .event-price { font-family: var(--font-display); font-size: 1.1rem; color: var(--black); }
-
-    .event-availability       { font-size: .75rem; color: var(--gray-400); }
-    .event-availability.low   { color: #e67e22; font-weight: 600; }
-    .event-availability.sold  { color: #e74c3c; font-weight: 600; }
-
-    /* SECTIONS */
+    /* ── SECTIONS ────────────────────────────────────────────────── */
     .section        { display: none; }
     .section.active { display: block; }
 
-    /* HISTORY */
+    /* ── HISTORY ─────────────────────────────────────────────────── */
     .history-empty { text-align: center; padding: 60px 20px; color: var(--gray-400); }
     .history-empty h3 { font-family: var(--font-display); font-size: 1.4rem; color: var(--gray-200); margin-bottom: 8px; }
-
     .purchase-item {
       background: var(--white);
       border: 1px solid var(--gray-100);
       border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      padding: 16px 20px;
       margin-bottom: 10px;
       transition: all var(--transition);
+      cursor: pointer;
     }
-    .purchase-item:hover { border-color: var(--gray-200); }
+    .purchase-item:hover { border-color: var(--black); box-shadow: var(--shadow-sm); }
+    .purchase-item-hint {
+      font-size: .7rem; color: var(--gray-400);
+      margin-top: 8px; display: flex; align-items: center; gap: 4px;
+    }
 
-    .purchase-info h4 { font-weight: 500; font-size: .95rem; margin-bottom: 4px; }
-    .purchase-info p  { font-size: .8rem; color: var(--gray-400); }
+    /* ── PERFIL ────────────────────────────────────────────────────── */
+    .profile-header {
+      background: var(--black);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .profile-avatar {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.6rem; color: var(--white);
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,.2);
+    }
+    .profile-header-info h2 {
+      font-family: var(--font-display);
+      font-size: 1.4rem; color: var(--white);
+      margin-bottom: 4px; font-weight: 400;
+    }
+    .profile-header-info p {
+      font-size: .8rem; color: rgba(255,255,255,.45);
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .profile-card {
+      background: var(--white);
+      border: 1px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+    .profile-card-label {
+      font-size: .7rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--gray-400); margin-bottom: 6px;
+    }
+    .profile-card-value {
+      font-size: .95rem; font-weight: 500;
+      color: var(--black); word-break: break-all;
+    }
+    .profile-card-value.curp {
+      font-family: 'Courier New', monospace;
+      font-size: .85rem; letter-spacing: .05em;
+    }
+    .profile-card-value.empty { color: var(--gray-400); font-style: italic; font-weight: 400; }
+    .profile-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 14px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--gray-100);
+      border-radius: var(--radius-lg);
+      padding: 16px; text-align: center;
+    }
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2rem; color: var(--black);
+      display: block; margin-bottom: 4px;
+    }
+    .stat-label { font-size: .75rem; color: var(--gray-400); }
 
+    /* ── TICKET MODAL ──────────────────────────────────────────────── */
+    #ticket-modal .modal { max-width: 440px; }
+    .ticket-modal-header {
+      background: var(--black); color: var(--white);
+      padding: 20px 24px; margin: -36px -36px 24px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .ticket-modal-tipo {
+      font-size: .68rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(255,255,255,.45); margin-bottom: 4px;
+    }
+    .ticket-modal-nombre {
+      font-family: var(--font-display);
+      font-size: 1.15rem; line-height: 1.3;
+    }
+    @media (max-width: 600px) {
+      .profile-grid   { grid-template-columns: 1fr; }
+      .profile-stats  { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-number    { font-size: 1.5rem; }
+      .ticket-modal-header { margin: -24px -18px 20px; border-radius: 20px 20px 0 0; }
+    }
+    .purchase-item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .purchase-info h4  { font-weight: 500; font-size: .9rem; margin-bottom: 3px; }
+    .purchase-info p   { font-size: .78rem; color: var(--gray-400); }
     .purchase-code {
       font-family: 'Courier New', monospace;
-      font-size: .78rem;
-      color: var(--gray-400);
+      font-size: .72rem; color: var(--gray-400);
       background: var(--gray-50);
-      padding: 4px 10px;
-      border-radius: var(--radius-sm);
-      white-space: nowrap;
+      padding: 3px 8px; border-radius: var(--radius-sm);
+      white-space: nowrap; display: inline-block; margin-top: 8px;
     }
+    .purchase-amount { font-family: var(--font-display); font-size: 1.05rem; color: var(--black); text-align: right; white-space: nowrap; flex-shrink: 0; }
+    .purchase-amount small { display: block; font-family: var(--font-body); font-size: .7rem; color: var(--gray-400); font-weight: 400; }
 
-    .purchase-amount { font-family: var(--font-display); font-size: 1.1rem; color: var(--black); text-align: right; white-space: nowrap; }
-    .purchase-amount small { display: block; font-family: var(--font-body); font-size: .72rem; color: var(--gray-400); font-weight: 400; }
-
-    /* MODAL */
-    .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--gray-50); }
+    /* ── MODAL ───────────────────────────────────────────────────── */
+    .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--gray-50); }
     .info-row:last-child { border-bottom: none; }
-    .info-row-label { font-size: .78rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--gray-400); }
-    .info-row-value { font-size: .9rem; font-weight: 500; color: var(--black); text-align: right; }
-
-    .qty-selector { display: flex; align-items: center; gap: 12px; }
+    .info-row-label { font-size: .75rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--gray-400); }
+    .info-row-value { font-size: .875rem; font-weight: 500; color: var(--black); text-align: right; max-width: 60%; }
+    .qty-selector { display: flex; align-items: center; gap: 14px; }
     .qty-btn {
-      width: 32px; height: 32px;
+      width: 36px; height: 36px;
       border: 1px solid var(--gray-200);
       border-radius: var(--radius-sm);
       background: var(--white);
-      font-size: 1.1rem;
-      cursor: pointer;
+      font-size: 1.1rem; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       transition: all var(--transition);
+      -webkit-tap-highlight-color: transparent;
     }
-    .qty-btn:hover { border-color: var(--black); }
-
-    .qty-display { font-family: var(--font-display); font-size: 1.4rem; min-width: 28px; text-align: center; }
-
+    .qty-btn:hover  { border-color: var(--black); }
+    .qty-btn:active { transform: scale(.9); }
+    .qty-display { font-family: var(--font-display); font-size: 1.5rem; min-width: 32px; text-align: center; }
     .payment-options { display: flex; flex-direction: column; gap: 8px; }
     .payment-option {
       display: flex; align-items: center; gap: 12px;
       padding: 12px 14px;
       border: 1px solid var(--gray-200);
       border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: all var(--transition);
+      cursor: pointer; transition: all var(--transition);
+      -webkit-tap-highlight-color: transparent;
     }
     .payment-option:hover    { border-color: var(--black); }
     .payment-option.selected { border-color: var(--black); background: var(--gray-50); }
-
     .payment-option-radio {
       width: 16px; height: 16px;
       border: 1.5px solid var(--gray-300);
-      border-radius: 50%;
-      flex-shrink: 0;
-      transition: all var(--transition);
-      position: relative;
+      border-radius: 50%; flex-shrink: 0;
+      transition: all var(--transition); position: relative;
     }
     .payment-option.selected .payment-option-radio { border-color: var(--black); background: var(--black); }
     .payment-option.selected .payment-option-radio::after {
@@ -244,40 +378,90 @@
       background: var(--white); border-radius: 50%;
     }
     .payment-option-label { font-size: .875rem; font-weight: 500; }
-
-    .total-line { display: flex; justify-content: space-between; align-items: center; padding: 16px 0 0; }
+    .total-line { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 0; }
     .total-line span:first-child { font-size: .85rem; color: var(--gray-600); }
     .total-amount { font-family: var(--font-display); font-size: 1.8rem; color: var(--black); }
-
-    .confirm-screen { text-align: center; padding: 16px 0; }
+    .confirm-screen { text-align: center; padding: 12px 0 20px; }
     .confirm-check {
       width: 56px; height: 56px;
       background: var(--black); border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 20px;
+      margin: 0 auto 16px;
       font-size: 1.4rem; color: var(--white);
     }
+    .form-stack { display: flex; flex-direction: column; gap: 14px; }
 
-    /* form-stack needed by modal */
-    .form-stack { display: flex; flex-direction: column; gap: 16px; }
+    /* ── BOTTOM NAV (mobile only) ────────────────────────────────── */
+    .bottom-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      z-index: 90;
+      background: rgba(248,248,246,.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--gray-100);
+      padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner { display: flex; }
+    .bnav-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
+      padding: 6px 4px;
+      border: none; background: none;
+      cursor: pointer;
+      color: var(--gray-400);
+      font-family: var(--font-body);
+      font-size: .62rem; font-weight: 500;
+      transition: color var(--transition);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bnav-item svg { width: 22px; height: 22px; }
+    .bnav-item.active { color: var(--black); }
+    .bnav-item:active { transform: scale(.9); transition: transform 70ms ease; }
 
+    /* ── RESPONSIVE ──────────────────────────────────────────────── */
     @media (max-width: 900px) {
       .main-layout { grid-template-columns: 1fr; }
       .sidebar { display: none; }
-      .main-content { padding: 20px 16px; }
+      .main-content { padding: 16px 14px 90px; }
+      .bottom-nav { display: block; }
+      .events-grid { grid-template-columns: 1fr; gap: 10px; }
+      .event-card-img { height: 160px; }
+    }
+
+    @media (min-width: 580px) and (max-width: 900px) {
+      .events-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .nav { padding: 0 14px; height: 54px; }
+      .nav-brand { font-size: 1rem; }
+      .modal { padding: 24px 18px 32px; border-radius: 20px 20px 0 0; }
+      .modal-overlay { align-items: flex-end; padding: 0; }
+      .modal-overlay.open .modal { transform: translateY(0); }
+      .modal { transform: translateY(100%); max-height: 92vh; }
     }
   </style>
 </head>
 <body>
 
-  <!-- RNF-02: Skip link — visible solo al navegar con Tab (WCAG 2.1) -->
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
-  <!-- NAV — role y aria-label para WCAG 2.1 -->
+  <!-- ANNOUNCEMENT BAR -->
+  <div class="announcement-bar">
+    <span class="promo-tag">Hoy</span>
+    <span>Martes de 2×1 en la Cineteca CUTonala</span>
+    <span class="dot hide-mobile"></span>
+    <span class="hide-mobile">Eventos gratuitos disponibles esta semana</span>
+    <span class="dot hide-mobile"></span>
+    <span class="hide-mobile">Recibe tu boleto en WhatsApp</span>
+  </div>
+
+  <!-- NAV -->
   <nav class="nav" role="navigation" aria-label="Navegacion principal">
     <div class="nav-brand">
-      TicketMaster
-      <span>CUTonala — Pruebas de Software</span>
+      Kultura
+      <span>CUTonala </span>
     </div>
     <div class="nav-actions">
       <span class="nav-user" id="nav-username"></span>
@@ -287,89 +471,87 @@
 
   <div class="main-layout">
 
-    <!-- SIDEBAR — role complementary para lectores de pantalla -->
-    <aside class="sidebar" role="complementary" aria-label="Menu de categorias de eventos">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" role="complementary" aria-label="Menu de categorias">
       <div class="sidebar-section-label">Eventos</div>
       <div class="sidebar-nav">
-        <button class="nav-item active"
-          onclick="goTo('eventos', this)"
-          aria-label="Ver todos los eventos">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>
+        <button class="nav-item active" onclick="goTo('eventos', this)" aria-label="Todos los eventos">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>
           Todos los eventos
         </button>
-        <button class="nav-item"
-          onclick="filterByTipo('teatro', this)"
-          aria-label="Filtrar por Teatro">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8z"/><path d="M5 6.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0zm3.75-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM5.6 10.2a.5.5 0 0 1 .2-.7 4 4 0 0 1 4.4 0 .5.5 0 0 1-.5.87 3 3 0 0 0-3.3 0 .5.5 0 0 1-.7-.2z"/></svg>
+        <button class="nav-item" onclick="filterByTipo('teatro', this)" aria-label="Teatro">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8z"/><path d="M5 6.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0zm3.75-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM5.6 10.2a.5.5 0 0 1 .2-.7 4 4 0 0 1 4.4 0 .5.5 0 0 1-.5.87 3 3 0 0 0-3.3 0 .5.5 0 0 1-.7-.2z"/></svg>
           Teatro
         </button>
-        <button class="nav-item"
-          onclick="filterByTipo('cine', this)"
-          aria-label="Filtrar por Cine">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V1zm4 0v6h8V1H4zm8 8H4v6h8V9zM1 1v2h2V1H1zm2 3H1v2h2V4zM1 7v2h2V7H1zm2 3H1v2h2v-2zm-2 3v2h2v-2H1zM15 1h-2v2h2V1zm-2 3v2h2V4h-2zm2 3h-2v2h2V7zm-2 3v2h2v-2h-2zm2 3h-2v2h2v-2z"/></svg>
+        <button class="nav-item" onclick="filterByTipo('cine', this)" aria-label="Cine">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V1zm4 0v6h8V1H4zm8 8H4v6h8V9zM1 1v2h2V1H1zm2 3H1v2h2V4zM1 7v2h2V7H1zm2 3H1v2h2v-2zm-2 3v2h2v-2H1zM15 1h-2v2h2V1zm-2 3v2h2V4h-2zm2 3h-2v2h2V7zm-2 3v2h2v-2h-2zm2 3h-2v2h2v-2z"/></svg>
           Cine
         </button>
-        <button class="nav-item"
-          onclick="filterByTipo('museo', this)"
-          aria-label="Filtrar por Museo">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2H2V1zm13 3H1v9h14V4zM0 3V1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2h.5a.5.5 0 0 1 0 1H16v9.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5V4H.5a.5.5 0 0 1 0-1H0z"/></svg>
+        <button class="nav-item" onclick="filterByTipo('museo', this)" aria-label="Museo">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2H2V1zm13 3H1v9h14V4zM0 3V1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2h.5a.5.5 0 0 1 0 1H16v9.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5V4H.5a.5.5 0 0 1 0-1H0z"/></svg>
           Museo
         </button>
       </div>
-
       <div class="sidebar-section-label">Mi cuenta</div>
       <div class="sidebar-nav">
-        <button class="nav-item"
-          onclick="goTo('historial', this)"
-          aria-label="Ver mis compras">
-          <svg class="nav-icon" aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342l-.36.933zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87a8.025 8.025 0 0 1 .979.654l-.615.789a6.996 6.996 0 0 0-.418-.302zm1.834 1.79a6.99 6.99 0 0 0-.653-.796l.724-.69c.27.285.52.59.747.91l-.818.576zm.744 1.352a7.08 7.08 0 0 0-.214-.468l.893-.45a7.976 7.976 0 0 1 .45 1.088l-.95.313a7.023 7.023 0 0 0-.179-.483zm.53 2.507a6.991 6.991 0 0 0-.1-1.025l.985-.17c.067.386.106.778.116 1.17l-1 .025zm-.131 1.538c.033-.17.06-.339.081-.51l.993.123a7.957 7.957 0 0 1-.23 1.155l-.964-.267c.046-.165.086-.332.12-.501zm-.952 2.379c.184-.29.346-.594.486-.908l.914.405c-.16.36-.345.706-.555 1.038l-.845-.535zm-.964 1.205c.122-.122.239-.248.35-.378l.758.653a8.073 8.073 0 0 1-.401.432l-.707-.707z"/><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z"/></svg>
+        <button class="nav-item" onclick="goTo('historial', this)" aria-label="Mis compras">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z"/></svg>
           Mis compras
+        </button>
+        <button class="nav-item" onclick="goTo('perfil', this)" aria-label="Mi perfil">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z"/></svg>
+          Mi perfil
         </button>
       </div>
     </aside>
 
-    <!-- MAIN — id para skip link, role main -->
+    <!-- MAIN -->
     <main class="main-content" id="main-content" role="main" tabindex="-1">
 
-      <!-- SECTION: EVENTOS -->
+      <!-- EVENTOS -->
       <div id="section-eventos" class="section active">
         <div class="page-header">
           <h2>Eventos disponibles</h2>
           <p id="eventos-subtitle">Selecciona un evento para ver detalles y comprar boletos</p>
         </div>
-
-        <!-- RNF-02: role group + aria-label en pills de filtro -->
-        <div class="filter-pills" id="filter-pills" role="group" aria-label="Filtrar por tipo de evento">
+        <div class="filter-pills" id="filter-pills" role="group" aria-label="Filtrar por tipo">
           <button class="pill active" onclick="filterByTipo('todos', this)">Todos</button>
           <button class="pill" onclick="filterByTipo('teatro', this)">Teatro</button>
           <button class="pill" onclick="filterByTipo('cine', this)">Cine</button>
           <button class="pill" onclick="filterByTipo('museo', this)">Museo</button>
         </div>
-
-        <!-- RNF-02: role status + aria-live para lectores de pantalla -->
-        <div id="events-loading"
-          role="status" aria-live="polite"
+        <div id="events-loading" role="status" aria-live="polite"
           style="padding:60px 0; text-align:center; color:var(--gray-400);">
           <span class="loader loader-dark"></span>
           <p style="margin-top:12px; font-size:.85rem;">Cargando eventos...</p>
         </div>
-
         <div id="events-grid" class="events-grid" style="display:none;"></div>
-
-        <!-- RNF-10: mensaje amigable cuando el servidor no responde -->
         <div id="events-empty" style="display:none; text-align:center; padding:60px 0; color:var(--gray-400);">
           <p style="font-size:1.1rem; margin-bottom:8px;">Sin eventos disponibles.</p>
           <p style="font-size:.85rem;">Intenta con otra categoria o vuelve pronto.</p>
         </div>
       </div>
 
-      <!-- SECTION: HISTORIAL -->
+      <!-- HISTORIAL -->
       <div id="section-historial" class="section">
         <div class="page-header">
           <h2>Mis compras</h2>
-          <p>Historial de boletos adquiridos</p>
+          <p>Haz clic en cualquier compra para ver tu boleto</p>
         </div>
         <div id="history-container">
+          <div style="padding:60px 0; text-align:center; color:var(--gray-400);">
+            <span class="loader loader-dark"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERFIL -->
+      <div id="section-perfil" class="section">
+        <div class="page-header">
+          <h2>Mi perfil</h2>
+          <p>Tus datos personales y actividad</p>
+        </div>
+        <div id="profile-container">
           <div style="padding:60px 0; text-align:center; color:var(--gray-400);">
             <span class="loader loader-dark"></span>
           </div>
@@ -379,26 +561,50 @@
     </main>
   </div>
 
+  <!-- BOTTOM NAV (mobile) -->
+  <nav class="bottom-nav" role="navigation" aria-label="Navegacion inferior">
+    <div class="bottom-nav-inner">
+      <button class="bnav-item active" id="bnav-eventos" onclick="goTo('eventos', null); setActiveNav('bnav-eventos')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>
+        Cartelera
+      </button>
+      <button class="bnav-item" id="bnav-teatro" onclick="filterByTipo('teatro', null); setActiveNav('bnav-teatro')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8z"/></svg>
+        Teatro
+      </button>
+      <button class="bnav-item" id="bnav-cine" onclick="filterByTipo('cine', null); setActiveNav('bnav-cine')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 1a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V1zm4 0v6h8V1H4zm8 8H4v6h8V9zM1 1v2h2V1H1zm2 3H1v2h2V4zM1 7v2h2V7H1zm2 3H1v2h2v-2zm-2 3v2h2v-2H1zM15 1h-2v2h2V1zm-2 3v2h2V4h-2zm2 3h-2v2h2V7zm-2 3v2h2v-2h-2zm2 3h-2v2h2v-2z"/></svg>
+        Cine
+      </button>
+      <button class="bnav-item" id="bnav-historial" onclick="goTo('historial', null); setActiveNav('bnav-historial')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z"/></svg>
+        Mis boletos
+      </button>
+    </div>
+  </nav>
+
+  <!-- TICKET MODAL (ver boleto del historial) -->
+  <div class="modal-overlay" id="ticket-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tm-event-name">
+      <div id="ticket-modal-content"></div>
+    </div>
+  </div>
+
   <!-- PURCHASE MODAL -->
   <div class="modal-overlay" id="purchase-modal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-event-name">
       <div class="modal-header">
         <div>
           <div id="modal-event-type-badge"></div>
-          <h3 id="modal-event-name" style="margin-top:8px;"></h3>
+          <h3 id="modal-event-name" style="margin-top:8px; font-size:1.1rem; line-height:1.3;"></h3>
         </div>
-        <!-- RNF-02: aria-label en boton de cerrar -->
         <button class="modal-close" onclick="closeModal()" aria-label="Cerrar modal">&#x2715;</button>
       </div>
-
       <div id="modal-body">
-        <!-- Step 1: detalles + formulario -->
         <div id="step-details">
           <div id="modal-event-info"></div>
           <div class="divider"></div>
           <div class="form-stack">
-
-            <!-- Selector de funcion (cine/museo) -->
             <div class="form-group" id="funcion-group" style="display:none;">
               <label class="form-label">Selecciona dia</label>
               <select id="funcion-fecha" class="form-input" onchange="loadHorarios()" style="margin-bottom:8px;">
@@ -410,19 +616,17 @@
               </select>
               <div id="funcion-disponibles" style="font-size:.78rem; color:var(--gray-400); margin-top:4px;"></div>
             </div>
-
             <div class="form-group">
               <label class="form-label">Cantidad de boletos</label>
               <div class="qty-selector">
-                <button class="qty-btn" onclick="changeQty(-1)" aria-label="Disminuir cantidad">&#8722;</button>
+                <button class="qty-btn" onclick="changeQty(-1)" aria-label="Disminuir">&#8722;</button>
                 <span class="qty-display" id="qty-display" aria-live="polite">1</span>
-                <button class="qty-btn" onclick="changeQty(1)"  aria-label="Aumentar cantidad">&#43;</button>
+                <button class="qty-btn" onclick="changeQty(1)" aria-label="Aumentar">&#43;</button>
               </div>
             </div>
-
             <div class="form-group">
               <label class="form-label">Metodo de pago</label>
-              <div class="payment-options" role="radiogroup" aria-label="Seleccionar metodo de pago">
+              <div class="payment-options" role="radiogroup">
                 <label class="payment-option selected" onclick="selectPayment('debito', this)">
                   <div class="payment-option-radio"></div>
                   <span class="payment-option-label">Tarjeta de Debito</span>
@@ -437,82 +641,59 @@
                 </label>
               </div>
             </div>
-
-            <!-- Formulario tarjeta -->
-            <div id="card-form" style="border:1px solid var(--gray-100); border-radius:6px; padding:16px; background:var(--gray-50); display:block;">
-              <p style="font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-400); margin-bottom:12px;">Datos de la tarjeta</p>
+            <div id="card-form" style="border:1px solid var(--gray-100); border-radius:6px; padding:14px; background:var(--gray-50); display:block;">
+              <p style="font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-400); margin-bottom:10px;">Datos de la tarjeta</p>
               <div style="display:flex; flex-direction:column; gap:10px;">
                 <div class="form-group">
                   <label class="form-label" style="font-size:.68rem;">Numero de tarjeta</label>
-                  <input type="text" id="card-number" class="form-input"
-                    placeholder="0000 0000 0000 0000" maxlength="19"
-                    oninput="formatCardNumber(this)" autocomplete="cc-number"
-                    inputmode="numeric"
-                    style="font-family:'Courier New',monospace; letter-spacing:.08em;">
+                  <input type="text" id="card-number" class="form-input" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)" autocomplete="cc-number" inputmode="numeric" style="font-family:'Courier New',monospace; letter-spacing:.08em;">
                 </div>
                 <div class="form-group">
                   <label class="form-label" style="font-size:.68rem;">Nombre del titular</label>
-                  <input type="text" id="card-name" class="form-input"
-                    placeholder="NOMBRE APELLIDO" autocomplete="cc-name"
-                    style="text-transform:uppercase;">
+                  <input type="text" id="card-name" class="form-input" placeholder="NOMBRE APELLIDO" autocomplete="cc-name" style="text-transform:uppercase;">
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                   <div class="form-group">
                     <label class="form-label" style="font-size:.68rem;">Vencimiento</label>
-                    <input type="text" id="card-exp" class="form-input"
-                      placeholder="MM/AA" maxlength="5"
-                      oninput="formatExpiry(this)" autocomplete="cc-exp">
+                    <input type="text" id="card-exp" class="form-input" placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)" autocomplete="cc-exp" inputmode="numeric">
                   </div>
                   <div class="form-group">
                     <label class="form-label" style="font-size:.68rem;">CVV</label>
-                    <input type="password" id="card-cvv" class="form-input"
-                      placeholder="***" maxlength="4" autocomplete="cc-csc">
+                    <input type="password" id="card-cvv" class="form-input" placeholder="***" maxlength="4" autocomplete="cc-csc" inputmode="numeric">
                   </div>
                 </div>
               </div>
               <p style="font-size:.7rem; color:var(--gray-400); margin-top:8px;">Datos de prueba. No se realiza ningun cargo real.</p>
             </div>
-
-            <!-- Formulario PayPal -->
-            <div id="paypal-form" style="border:1px solid var(--gray-100); border-radius:6px; padding:16px; background:var(--gray-50); display:none;">
-              <p style="font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-400); margin-bottom:12px;">Cuenta PayPal</p>
+            <div id="paypal-form" style="border:1px solid var(--gray-100); border-radius:6px; padding:14px; background:var(--gray-50); display:none;">
+              <p style="font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-400); margin-bottom:10px;">Cuenta PayPal</p>
               <div style="display:flex; flex-direction:column; gap:10px;">
                 <div class="form-group">
                   <label class="form-label" style="font-size:.68rem;">Correo PayPal</label>
-                  <input type="email" id="paypal-email" class="form-input"
-                    placeholder="usuario@paypal.com" autocomplete="email">
+                  <input type="email" id="paypal-email" class="form-input" placeholder="usuario@paypal.com" autocomplete="email">
                 </div>
                 <div class="form-group">
                   <label class="form-label" style="font-size:.68rem;">Contrasena PayPal</label>
-                  <input type="password" id="paypal-password" class="form-input"
-                    placeholder="••••••••" autocomplete="current-password">
+                  <input type="password" id="paypal-password" class="form-input" placeholder="••••••••" autocomplete="current-password">
                 </div>
               </div>
-              <p style="font-size:.7rem; color:var(--gray-400); margin-top:8px;">Simulacion de login PayPal. No se realiza ningun cargo real.</p>
+              <p style="font-size:.7rem; color:var(--gray-400); margin-top:8px;">Simulacion de login PayPal. Sin cargo real.</p>
             </div>
-
             <div class="form-group">
-              <label class="form-label">Numero WhatsApp (para recibir boleto)</label>
-              <input type="tel" id="modal-whatsapp" class="form-input"
-                placeholder="+521234567890" autocomplete="tel">
+              <label class="form-label">WhatsApp para recibir boleto</label>
+              <input type="tel" id="modal-whatsapp" class="form-input" placeholder="+521234567890" autocomplete="tel" inputmode="tel">
               <span class="form-hint">Con codigo de pais. Si ya lo tienes registrado, dejalo en blanco.</span>
             </div>
-
             <div class="total-line">
               <span>Total a pagar</span>
               <span class="total-amount" id="modal-total" aria-live="polite">$0.00</span>
             </div>
-
             <div id="purchase-alert" role="alert" style="display:none;"></div>
-
-            <button class="btn btn-primary btn-lg" style="width:100%;"
-              onclick="confirmPurchase()" id="purchase-btn">
+            <button class="btn btn-primary btn-lg" style="width:100%;" onclick="confirmPurchase()" id="purchase-btn">
               Confirmar compra
             </button>
           </div>
         </div>
-
-        <!-- Step 2: confirmacion exitosa -->
         <div id="step-success" style="display:none;">
           <div class="confirm-screen">
             <div class="confirm-check" aria-hidden="true">&#10003;</div>
@@ -521,16 +702,14 @@
           </div>
           <div class="ticket" id="ticket-display"></div>
           <div id="whatsapp-status" style="margin-top:16px;"></div>
-          <button class="btn btn-outline" style="width:100%; margin-top:20px;" onclick="closeModal()">
-            Cerrar
-          </button>
+          <button class="btn btn-outline" style="width:100%; margin-top:20px;" onclick="closeModal()">Cerrar</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // ─── AUTH CHECK ──────────────────────────────────────────────────────────────
+    // ── AUTH ─────────────────────────────────────────────────────────
     const token = localStorage.getItem('tm_token');
     const user  = JSON.parse(localStorage.getItem('tm_user') || '{}');
     if (!token) { window.location.href = '/'; }
@@ -545,26 +724,25 @@
     const api = async (path, options = {}) => {
       const res = await fetch('/api' + path, {
         ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-          ...(options.headers || {}),
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(options.headers || {}) },
       });
       if (res.status === 401) { logout(); return; }
       return res.json();
     };
 
-    // ─── STATE ───────────────────────────────────────────────────────────────────
-    let allEvents = [];
-    let currentFilter = 'todos';
-    let selectedEvent = null;
-    let qty = 1;
-    let selectedPayment = 'debito';
-    let selectedFuncionId = null;
-    let allFunciones = [];
+    // ── STATE ─────────────────────────────────────────────────────────
+    let allEvents = [], currentFilter = 'todos';
+    let selectedEvent = null, qty = 1, selectedPayment = 'debito';
+    let selectedFuncionId = null, allFunciones = [];
 
-    // ─── NAVIGATION ──────────────────────────────────────────────────────────────
+    // ── BOTTOM NAV ────────────────────────────────────────────────────
+    function setActiveNav(id) {
+      document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    // ── NAVIGATION ────────────────────────────────────────────────────
     function goTo(section, el) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById(`section-${section}`).classList.add('active');
@@ -572,47 +750,28 @@
       if (el) el.classList.add('active');
       if (section === 'historial') loadHistory();
       if (section === 'eventos')   loadEvents();
+      if (section === 'perfil')    loadProfile();
     }
 
-    // ─── EVENTS ──────────────────────────────────────────────────────────────────
+    // ── EVENTS ────────────────────────────────────────────────────────
     async function loadEvents(tipo) {
       const loading = document.getElementById('events-loading');
       const grid    = document.getElementById('events-grid');
       const empty   = document.getElementById('events-empty');
-
       loading.style.display = 'block';
       grid.style.display    = 'none';
       empty.style.display   = 'none';
-
       const url = tipo && tipo !== 'todos' ? `/eventos?tipo=${tipo}` : '/eventos';
       const data = await api(url);
-
       loading.style.display = 'none';
-
-      // RNF-10: Resiliencia — si el servidor falla, mostrar mensaje amigable
-      // y mantener el menu lateral funcional
       if (!data) {
-        empty.innerHTML =
-          '<div class="error-state">' +
-            '<span class="error-state-icon">&#9888;</span>' +
-            '<h3>No se pudo conectar con el servidor</h3>' +
-            '<p>Verifica tu conexion a internet o intenta de nuevo.<br>' +
-            'Las opciones del menu siguen disponibles.</p>' +
-            '<button class="btn btn-outline btn-sm" onclick="loadEvents()">Reintentar</button>' +
-          '</div>';
-        empty.style.display = 'block';
-        return;
+        empty.innerHTML = '<div class="error-state"><span class="error-state-icon">&#9888;</span><h3>No se pudo conectar con el servidor</h3><p>Verifica tu conexion a internet o intenta de nuevo.<br>Las opciones del menu siguen disponibles.</p><button class="btn btn-outline btn-sm" onclick="loadEvents()">Reintentar</button></div>';
+        empty.style.display = 'block'; return;
       }
-
       if (!data.success || data.data.eventos.length === 0) {
-        // Restaurar texto original si venia de un error previo
-        empty.innerHTML =
-          '<p style="font-size:1.1rem; margin-bottom:8px;">Sin eventos disponibles.</p>' +
-          '<p style="font-size:.85rem;">Intenta con otra categoria o vuelve pronto.</p>';
-        empty.style.display = 'block';
-        return;
+        empty.innerHTML = '<p style="font-size:1.1rem; margin-bottom:8px;">Sin eventos disponibles.</p><p style="font-size:.85rem;">Intenta con otra categoria o vuelve pronto.</p>';
+        empty.style.display = 'block'; return;
       }
-
       allEvents = data.data.eventos;
       renderEvents(allEvents);
     }
@@ -620,31 +779,29 @@
     function renderEvents(eventos) {
       const grid  = document.getElementById('events-grid');
       const empty = document.getElementById('events-empty');
-
-      if (eventos.length === 0) {
-        grid.style.display  = 'none';
-        empty.style.display = 'block';
-        return;
-      }
-
+      if (eventos.length === 0) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
       grid.style.display  = 'grid';
       empty.style.display = 'none';
-
       const tipoLabels = { teatro: 'TEATRO', cine: 'CINE', museo: 'MUSEO' };
 
-      // RNF-06: Seguridad XSS — ev.nombre se escapa con textContent via DOM,
-      // atributos usados con comillas. innerHTML solo para estructura fija.
       grid.innerHTML = eventos.map(ev => {
-        const fecha    = new Date(ev.fecha_hora);
-        const fechaStr = fecha.toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' });
-        const horaStr  = fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
-        const pct      = ev.boletos_disponibles / ev.capacidad_total;
+        const fecha     = new Date(ev.fecha_hora);
+        const fechaStr  = fecha.toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' });
+        const horaStr   = fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+        const pct       = ev.boletos_disponibles / ev.capacidad_total;
         const availClass = pct === 0 ? 'sold' : pct < 0.2 ? 'low' : '';
         const availText  = pct === 0 ? 'Agotado' : pct < 0.2 ? `Quedan ${ev.boletos_disponibles}` : `${ev.boletos_disponibles} disponibles`;
+        const safeName  = ev.nombre.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const safeUbic  = ev.ubicacion.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const precio    = parseFloat(ev.precio);
+        const esGratis  = precio === 0;
+        const precioTxt = esGratis ? 'Gratis' : `$${precio.toFixed(2)}`;
+        const precioClass = esGratis ? 'event-price gratis' : 'event-price';
 
-        // Escapar texto para prevenir XSS
-        const safeName     = ev.nombre.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        const safeUbic     = ev.ubicacion.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const imgOrTop = ev.imagen_url
+          ? `<img class="event-card-img" src="${ev.imagen_url}" alt="${safeName}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+             <div class="event-card-top ${ev.tipo}" style="display:none;">${tipoLabels[ev.tipo]}${esGratis ? '<span class="free-badge">Gratis</span>' : ''}</div>`
+          : `<div class="event-card-top ${ev.tipo}">${tipoLabels[ev.tipo]}${esGratis ? '<span class="free-badge">Gratis</span>' : ''}</div>`;
 
         return `
           <div class="event-card fade-in"
@@ -652,9 +809,7 @@
             role="button" tabindex="0"
             aria-label="Ver detalles de ${safeName}"
             onkeydown="if(event.key==='Enter'||event.key===' ')openPurchaseModal('${ev.id}')">
-            <div class="event-card-top ${ev.tipo}">
-              ${tipoLabels[ev.tipo]}
-            </div>
+            ${imgOrTop}
             <div class="event-card-body">
               <div class="event-card-name">${safeName}</div>
               <div class="event-meta">
@@ -664,7 +819,7 @@
               <span class="badge badge-${ev.tipo}">${tipoLabels[ev.tipo]}</span>
             </div>
             <div class="event-card-footer">
-              <span class="event-price">$${parseFloat(ev.precio).toFixed(2)}</span>
+              <span class="${precioClass}">${precioTxt}</span>
               <span class="event-availability ${availClass}">${availText}</span>
             </div>
           </div>`;
@@ -673,18 +828,14 @@
 
     function filterByTipo(tipo, el) {
       currentFilter = tipo;
-
       document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
       const targetPill = [...document.querySelectorAll('.filter-pills .pill')]
         .find(p => p.onclick?.toString().includes(`'${tipo}'`));
       if (targetPill) targetPill.classList.add('active');
-
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (el && el.classList.contains('nav-item')) el.classList.add('active');
-
+      if (el && el.classList && el.classList.contains('nav-item')) el.classList.add('active');
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById('section-eventos').classList.add('active');
-
       if (tipo === 'todos') {
         renderEvents(allEvents);
         document.getElementById('eventos-subtitle').textContent = 'Selecciona un evento para ver detalles y comprar boletos';
@@ -695,76 +846,57 @@
       }
     }
 
-    // ─── PURCHASE MODAL ──────────────────────────────────────────────────────────
+    // ── MODAL ─────────────────────────────────────────────────────────
     function openPurchaseModal(eventoId) {
       selectedEvent = allEvents.find(e => e.id === eventoId);
       if (!selectedEvent) return;
-
-      qty = 1;
-      selectedPayment = 'debito';
-      selectedFuncionId = null;
-      allFunciones = [];
-
+      qty = 1; selectedPayment = 'debito'; selectedFuncionId = null; allFunciones = [];
       document.getElementById('step-details').style.display = 'block';
       document.getElementById('step-success').style.display = 'none';
       document.getElementById('purchase-alert').style.display = 'none';
-
       const tipoLabels = { teatro:'TEATRO', cine:'CINE', museo:'MUSEO' };
-      // RNF-06: textContent para nombre — sin riesgo XSS
       document.getElementById('modal-event-name').textContent = selectedEvent.nombre;
       document.getElementById('modal-event-type-badge').innerHTML =
         `<span class="badge badge-${selectedEvent.tipo}">${tipoLabels[selectedEvent.tipo]}</span>`;
-
       const fecha    = new Date(selectedEvent.fecha_hora);
       const fechaStr = fecha.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
       const horaStr  = fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
-
       const infoEl = document.getElementById('modal-event-info');
       infoEl.innerHTML = '';
       const rows = [
         ['Ubicacion', selectedEvent.ubicacion],
         ['Fecha',     fechaStr],
         ['Hora',      horaStr],
-        ['Precio por boleto', `$${parseFloat(selectedEvent.precio).toFixed(2)} MXN`],
+        ['Precio por boleto', parseFloat(selectedEvent.precio) === 0 ? 'Gratis' : `$${parseFloat(selectedEvent.precio).toFixed(2)} MXN`],
         ['Disponibles', `${selectedEvent.boletos_disponibles} / ${selectedEvent.capacidad_total}`],
       ];
       rows.forEach(([label, value]) => {
-        const div = document.createElement('div');
-        div.className = 'info-row';
-        // RNF-06: textContent para valores de usuario
+        const div = document.createElement('div'); div.className = 'info-row';
         const lSpan = document.createElement('span'); lSpan.className = 'info-row-label'; lSpan.textContent = label;
         const vSpan = document.createElement('span'); vSpan.className = 'info-row-value'; vSpan.textContent = value;
-        div.appendChild(lSpan); div.appendChild(vSpan);
-        infoEl.appendChild(div);
+        div.appendChild(lSpan); div.appendChild(vSpan); infoEl.appendChild(div);
       });
-
       document.getElementById('modal-whatsapp').value = user.telefono || '';
-
       const fg = document.getElementById('funcion-group');
       document.getElementById('funcion-fecha').innerHTML = '<option value="">-- Elige una fecha --</option>';
       document.getElementById('funcion-hora').innerHTML  = '<option value="">-- Elige un horario --</option>';
       document.getElementById('funcion-disponibles').textContent = '';
-
-      if (selectedEvent.tipo === 'cine' || selectedEvent.tipo === 'museo') {
-        fg.style.display = 'block';
-        loadFechasFunciones();
-      } else {
-        fg.style.display = 'none';
-      }
-
+      if (selectedEvent.tipo === 'cine' || selectedEvent.tipo === 'museo') { fg.style.display = 'block'; loadFechasFunciones(); }
+      else { fg.style.display = 'none'; }
       document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
       document.querySelector('.payment-option').classList.add('selected');
       document.getElementById('card-form').style.display   = 'block';
       document.getElementById('paypal-form').style.display = 'none';
       ['card-number','card-name','card-exp','card-cvv','paypal-email','paypal-password']
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-
       updateTotal();
       document.getElementById('purchase-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeModal() {
       document.getElementById('purchase-modal').classList.remove('open');
+      document.body.style.overflow = '';
       if (document.getElementById('step-success').style.display === 'block') {
         const filtered = currentFilter === 'todos' ? allEvents : allEvents.filter(e => e.tipo === currentFilter);
         renderEvents(filtered);
@@ -823,51 +955,35 @@
     function updateTotal() {
       if (!selectedEvent) return;
       const total = parseFloat(selectedEvent.precio) * qty;
-      document.getElementById('modal-total').textContent = `$${total.toFixed(2)} MXN`;
+      document.getElementById('modal-total').textContent = total === 0 ? 'Gratis' : `$${total.toFixed(2)} MXN`;
     }
 
     async function confirmPurchase() {
       const btn     = document.getElementById('purchase-btn');
       const alertEl = document.getElementById('purchase-alert');
-
       btn.disabled  = true;
       btn.innerHTML = '<span class="loader"></span> Procesando...';
       alertEl.style.display = 'none';
-
       const whatsapp  = document.getElementById('modal-whatsapp').value.trim();
       const funcionId = selectedFuncionId || undefined;
-
       if ((selectedEvent.tipo === 'cine' || selectedEvent.tipo === 'museo') && !funcionId) {
-        alertEl.className   = 'alert alert-error';
+        alertEl.className = 'alert alert-error';
         alertEl.textContent = 'Debes seleccionar una fecha y horario antes de continuar.';
         alertEl.style.display = 'block';
-        btn.disabled = false;
-        btn.textContent = 'Confirmar compra';
-        return;
+        btn.disabled = false; btn.textContent = 'Confirmar compra'; return;
       }
-
       const paymentError = validatePaymentForm();
       if (paymentError) {
-        alertEl.className   = 'alert alert-error';
+        alertEl.className = 'alert alert-error';
         alertEl.textContent = paymentError;
         alertEl.style.display = 'block';
-        btn.disabled = false;
-        btn.textContent = 'Confirmar compra';
-        return;
+        btn.disabled = false; btn.textContent = 'Confirmar compra'; return;
       }
-
       try {
         const data = await api('/compras', {
           method: 'POST',
-          body: JSON.stringify({
-            evento_id:       selectedEvent.id,
-            funcion_id:      funcionId,
-            cantidad_boletos: qty,
-            metodo_pago:     selectedPayment,
-            numero_whatsapp: whatsapp || undefined,
-          }),
+          body: JSON.stringify({ evento_id: selectedEvent.id, funcion_id: funcionId, cantidad_boletos: qty, metodo_pago: selectedPayment, numero_whatsapp: whatsapp || undefined }),
         });
-
         if (data && data.success) {
           const evIdx = allEvents.findIndex(e => e.id === selectedEvent.id);
           if (evIdx !== -1) allEvents[evIdx].boletos_disponibles = Math.max(0, allEvents[evIdx].boletos_disponibles - qty);
@@ -882,17 +998,16 @@
             if (typeof data.details === 'string') msg = data.details;
             else if (typeof data.details === 'object') msg = Object.values(data.details).flat().join(' ');
           }
-          alertEl.className   = 'alert alert-error';
+          alertEl.className = 'alert alert-error';
           alertEl.textContent = msg;
           alertEl.style.display = 'block';
         }
       } catch (err) {
-        alertEl.className   = 'alert alert-error';
+        alertEl.className = 'alert alert-error';
         alertEl.textContent = 'Error de conexion al procesar la compra.';
         alertEl.style.display = 'block';
       } finally {
-        btn.disabled    = false;
-        btn.textContent = 'Confirmar compra';
+        btn.disabled = false; btn.textContent = 'Confirmar compra';
       }
     }
 
@@ -902,8 +1017,6 @@
       const fechaStr = fecha.toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
       const horaStr  = fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
       const metodos  = { debito:'Tarjeta de Debito', credito:'Tarjeta de Credito', paypal:'PayPal' };
-
-      // RNF-06: usar textContent para codigo y nombre (datos que vienen del servidor)
       const ticketEl = document.getElementById('ticket-display');
       ticketEl.innerHTML = `
         <div class="ticket-header">
@@ -924,118 +1037,260 @@
           <div id="qr-container"></div>
           <p style="font-size:.7rem;color:var(--gray-400);margin-top:8px;">Presenta este QR en la entrada del evento</p>
         </div>`;
-
-      // Asignar con textContent (no innerHTML) para evitar XSS
       document.getElementById('ticket-nombre').textContent = transaccion.evento.nombre;
       document.getElementById('t-ubic').textContent  = transaccion.evento.ubicacion;
       document.getElementById('t-fecha').textContent = fechaStr;
       document.getElementById('t-hora').textContent  = horaStr;
       document.getElementById('t-qty').textContent   = transaccion.cantidad_boletos;
       document.getElementById('t-pago').textContent  = metodos[transaccion.metodo_pago] || transaccion.metodo_pago;
-      document.getElementById('t-total').textContent = `$${parseFloat(transaccion.total_pagado).toFixed(2)} MXN`;
+      document.getElementById('t-total').textContent = parseFloat(transaccion.total_pagado) === 0 ? 'Gratis' : `$${parseFloat(transaccion.total_pagado).toFixed(2)} MXN`;
       document.getElementById('t-code').textContent  = transaccion.codigo_confirmacion;
-
       setTimeout(() => {
         const qrContainer = document.getElementById('qr-container');
         if (qrContainer) {
-          new QRCode(qrContainer, {
-            text: transaccion.codigo_confirmacion + '|' + transaccion.evento.nombre,
-            width: 140, height: 140,
-            colorDark: '#0a0a0a', colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.H
-          });
+          new QRCode(qrContainer, { text: transaccion.codigo_confirmacion + '|' + transaccion.evento.nombre, width: 140, height: 140, colorDark: '#0a0a0a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
         }
       }, 100);
-
       const wpStatus = document.getElementById('whatsapp-status');
       wpStatus.innerHTML = whatsapp && whatsapp.success
         ? `<div class="alert alert-success">${whatsapp.simulated ? 'Modo simulacion: mensaje registrado en consola.' : 'Boleto enviado exitosamente por WhatsApp.'}</div>`
         : `<div class="alert alert-info">${(whatsapp && whatsapp.message) || 'Boleto no enviado por WhatsApp. Guarda tu codigo.'}</div>`;
-
       document.getElementById('step-details').style.display = 'none';
       document.getElementById('step-success').style.display = 'block';
     }
 
-    // ─── HISTORY ─────────────────────────────────────────────────────────────────
+    // ── HISTORY ───────────────────────────────────────────────────────
     async function loadHistory() {
       const container = document.getElementById('history-container');
       container.innerHTML = '<div style="padding:40px 0; text-align:center;"><span class="loader loader-dark"></span></div>';
-
       const data = await api('/compras/mis-compras');
-      if (!data || !data.success) {
-        container.innerHTML = '<div class="alert alert-error">Error al cargar el historial.</div>';
-        return;
-      }
-
+      if (!data || !data.success) { container.innerHTML = '<div class="alert alert-error">Error al cargar el historial.</div>'; return; }
       const compras = data.data.compras;
       if (compras.length === 0) {
-        container.innerHTML = `
-          <div class="history-empty">
-            <h3>Sin compras</h3>
-            <p style="font-size:.875rem;">Aun no has adquirido ningun boleto.</p>
-          </div>`;
+        container.innerHTML = '<div class="history-empty"><h3>Sin compras</h3><p style="font-size:.875rem;">Aun no has adquirido ningun boleto.</p></div>';
         return;
       }
-
+      // Guardar en memoria para acceso por indice (evita JSON en atributos HTML)
+      window._comprasCache = compras;
       const metodos = { debito:'Tarjeta de Debito', credito:'Tarjeta de Credito', paypal:'PayPal' };
-      container.innerHTML = compras.map(c => {
-        const fecha    = new Date(c.evento?.fecha_hora);
+      container.innerHTML = compras.map(function(c, i) {
+        const fecha    = new Date(c.evento ? c.evento.fecha_hora : null);
         const fechaStr = fecha.toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' });
-        const safeName = (c.evento?.nombre || 'Evento').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        const safeUbic = (c.evento?.ubicacion || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const safeName = (c.evento ? c.evento.nombre : 'Evento').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const safeUbic = (c.evento ? c.evento.ubicacion : '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         const safeCod  = c.codigo_confirmacion.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        return `
-          <div class="purchase-item fade-in">
-            <div class="purchase-info">
-              <h4>${safeName}</h4>
-              <p>${safeUbic} &middot; ${fechaStr} &middot; ${c.cantidad_boletos} boleto(s) &middot; ${metodos[c.metodo_pago] || c.metodo_pago}</p>
-            </div>
-            <div style="display:flex;align-items:center;gap:14px;">
-              <span class="purchase-code">${safeCod}</span>
-              <div class="purchase-amount">
-                $${parseFloat(c.total_pagado).toFixed(2)}
-                <small>MXN</small>
-              </div>
-            </div>
-          </div>`;
+        const total    = parseFloat(c.total_pagado);
+        const metodo   = metodos[c.metodo_pago] || c.metodo_pago;
+        return '<div class="purchase-item fade-in" onclick="openTicketModal(window._comprasCache[' + i + '])">'
+          + '<div class="purchase-item-row">'
+          + '<div class="purchase-info" style="min-width:0;">'
+          + '<h4 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + safeName + '</h4>'
+          + '<p>' + safeUbic + ' &middot; ' + fechaStr + ' &middot; ' + c.cantidad_boletos + ' boleto(s) &middot; ' + metodo + '</p>'
+          + '</div>'
+          + '<div class="purchase-amount">' + (total === 0 ? 'Gratis' : '$' + total.toFixed(2)) + '<small>MXN</small></div>'
+          + '</div>'
+          + '<span class="purchase-code">' + safeCod + '</span>'
+          + '<div class="purchase-item-hint">Ver boleto &rsaquo;</div>'
+          + '</div>';
       }).join('');
     }
 
-    // ─── INIT ─────────────────────────────────────────────────────────────────────
-    loadEvents();
+    // ── TICKET MODAL (historial) ──────────────────────────────────────
+    function openTicketModal(compra) {
+      const fecha    = new Date(compra.evento?.fecha_hora);
+      const fechaStr = fecha.toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
+      const horaStr  = fecha.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+      const total    = parseFloat(compra.total_pagado);
+      const metodos  = { debito:'Tarjeta de Debito', credito:'Tarjeta de Credito', paypal:'PayPal' };
+      const tipo     = compra.evento?.tipo || 'evento';
+      const tipoLabels = { teatro:'TEATRO', cine:'CINE', museo:'MUSEO' };
 
+      const el = document.getElementById('ticket-modal-content');
+      el.innerHTML = `
+        <div class="ticket-modal-header">
+          <div class="ticket-modal-tipo">${tipoLabels[tipo] || tipo.toUpperCase()}</div>
+          <div class="ticket-modal-nombre" id="tm-event-name"></div>
+        </div>
+        <div class="ticket" style="border:none; border-radius:0;">
+          <div class="ticket-body" style="padding:0 0 16px;">
+            <div class="ticket-field"><label>Recinto</label><span id="tm-ubic"></span></div>
+            <div class="ticket-field"><label>Fecha</label><span id="tm-fecha"></span></div>
+            <div class="ticket-field"><label>Hora</label><span id="tm-hora"></span></div>
+            <div class="ticket-field"><label>Boletos</label><span id="tm-qty"></span></div>
+            <div class="ticket-field"><label>Metodo</label><span id="tm-pago"></span></div>
+            <div class="ticket-field"><label>Total</label><span id="tm-total"></span></div>
+          </div>
+        </div>
+        <div class="ticket-code" id="tm-code" style="margin:0 -36px;"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;padding:20px 0 8px;">
+          <p style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin-bottom:12px;">Codigo QR de acceso</p>
+          <div id="tm-qr"></div>
+          <p style="font-size:.7rem;color:var(--gray-400);margin-top:10px;">Presenta este QR en la entrada del evento</p>
+        </div>
+        <button class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="closeTicketModal()">Cerrar</button>`;
+
+      // Asignar con textContent (XSS safe)
+      document.getElementById('tm-event-name').textContent = compra.evento?.nombre || 'Evento';
+      document.getElementById('tm-ubic').textContent  = compra.evento?.ubicacion || '—';
+      document.getElementById('tm-fecha').textContent = fechaStr;
+      document.getElementById('tm-hora').textContent  = horaStr;
+      document.getElementById('tm-qty').textContent   = compra.cantidad_boletos + ' boleto(s)';
+      document.getElementById('tm-pago').textContent  = metodos[compra.metodo_pago] || compra.metodo_pago;
+      document.getElementById('tm-total').textContent = total === 0 ? 'Gratis' : `$${total.toFixed(2)} MXN`;
+      document.getElementById('tm-code').textContent  = compra.codigo_confirmacion;
+
+      // QR
+      const qrEl = document.getElementById('tm-qr');
+      qrEl.innerHTML = '';
+      setTimeout(() => {
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrEl, {
+            text: compra.codigo_confirmacion + '|' + (compra.evento?.nombre || ''),
+            width: 150, height: 150,
+            colorDark: '#0a0a0a', colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H,
+          });
+        }
+      }, 80);
+
+      document.getElementById('ticket-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTicketModal() {
+      document.getElementById('ticket-modal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ── PROFILE ─────────────────────────────────────────────────────
+    async function loadProfile() {
+      const container = document.getElementById('profile-container');
+      container.innerHTML = '<div style="padding:40px 0;text-align:center;"><span class="loader loader-dark"></span></div>';
+
+      const data    = await api('/compras/mis-compras');
+      const compras = (data && data.success) ? data.data.compras : [];
+
+      const totalGastado = compras.reduce(function(s, c) { return s + parseFloat(c.total_pagado); }, 0);
+      const totalBoletos = compras.reduce(function(s, c) { return s + c.cantidad_boletos; }, 0);
+
+      var tipoFav = null;
+      var count = {};
+      compras.forEach(function(c) { var t = c.evento ? c.evento.tipo : 'otro'; count[t] = (count[t]||0) + 1; });
+      var tipoKeys = Object.keys(count);
+      if (tipoKeys.length) tipoFav = tipoKeys.sort(function(a,b){ return count[b]-count[a]; })[0];
+      var tipoLabels = { teatro:'Teatro', cine:'Cine', museo:'Museo' };
+      var initial = (user.nombre || 'U')[0].toUpperCase();
+
+      container.innerHTML =
+        '<div class="profile-header">'
+        + '<div class="profile-avatar" id="pf-avatar"></div>'
+        + '<div class="profile-header-info">'
+        + '<h2 id="pf-nombre"></h2>'
+        + '<p id="pf-correo"></p>'
+        + '</div></div>'
+
+        + '<div class="profile-stats">'
+        + '<div class="stat-card"><span class="stat-number">' + compras.length + '</span><span class="stat-label">Compras</span></div>'
+        + '<div class="stat-card"><span class="stat-number">' + totalBoletos + '</span><span class="stat-label">Boletos</span></div>'
+        + '<div class="stat-card"><span class="stat-number">$' + totalGastado.toFixed(0) + '</span><span class="stat-label">Gastado</span></div>'
+        + '</div>'
+
+        + '<div class="profile-grid">'
+        + '<div class="profile-card"><div class="profile-card-label">Nombre completo</div><div class="profile-card-value" id="pf2-nombre"></div></div>'
+        + '<div class="profile-card"><div class="profile-card-label">Correo electronico</div><div class="profile-card-value" id="pf2-correo"></div></div>'
+        + '<div class="profile-card"><div class="profile-card-label">CURP</div><div class="profile-card-value curp" id="pf2-curp"></div></div>'
+        + '<div class="profile-card"><div class="profile-card-label">WhatsApp</div><div class="profile-card-value" id="pf2-tel"></div></div>'
+        + '<div class="profile-card"><div class="profile-card-label">Categoria favorita</div><div class="profile-card-value" id="pf2-tipofav"></div></div>'
+        + '<div class="profile-card"><div class="profile-card-label">Miembro desde</div><div class="profile-card-value" id="pf2-fecha"></div></div>'
+        + '</div>'
+
+        + '<div class="page-header" style="margin-top:8px;"><h2 style="font-size:1.3rem;">Ultimas compras</h2></div>'
+        + '<div id="profile-history"></div>';
+
+      // Asignar con textContent (XSS safe)
+      document.getElementById('pf-avatar').textContent  = initial;
+      document.getElementById('pf-nombre').textContent  = user.nombre  || '—';
+      document.getElementById('pf-correo').textContent  = user.correo  || '—';
+      document.getElementById('pf2-nombre').textContent = user.nombre  || '—';
+      document.getElementById('pf2-correo').textContent = user.correo  || '—';
+
+      var curpEl = document.getElementById('pf2-curp');
+      curpEl.textContent = user.curp || '';
+      if (!user.curp) curpEl.innerHTML = '<span class="empty">No registrado</span>';
+
+      var telEl = document.getElementById('pf2-tel');
+      telEl.textContent = user.telefono || '';
+      if (!user.telefono) telEl.innerHTML = '<span class="empty">No registrado</span>';
+
+      var tipoFavEl = document.getElementById('pf2-tipofav');
+      tipoFavEl.textContent = tipoFav ? (tipoLabels[tipoFav] || tipoFav) : '';
+      if (!tipoFav) tipoFavEl.innerHTML = '<span class="empty">Sin compras aun</span>';
+
+      var fechaEl = document.getElementById('pf2-fecha');
+      if (user.createdAt) {
+        fechaEl.textContent = new Date(user.createdAt).toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' });
+      } else {
+        fechaEl.textContent = new Date().toLocaleDateString('es-MX', { month:'long', year:'numeric' });
+      }
+
+      // Historial en perfil (hasta 5 mas recientes)
+      window._comprasCachePerfil = compras;
+      var histEl = document.getElementById('profile-history');
+      if (!compras.length) {
+        histEl.innerHTML = '<div class="history-empty" style="padding:32px 0;"><h3 style="font-size:1.1rem;">Sin compras</h3><p style="font-size:.85rem;">Explora la cartelera y adquiere tu primer boleto.</p></div>';
+      } else {
+        var metodos = { debito:'Debito', credito:'Credito', paypal:'PayPal' };
+        histEl.innerHTML = compras.slice(0, 5).map(function(c, i) {
+          var fecha    = new Date(c.evento ? c.evento.fecha_hora : null);
+          var fechaStr = fecha.toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' });
+          var safeName = (c.evento ? c.evento.nombre : 'Evento').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          var safeCod  = c.codigo_confirmacion.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          var total    = parseFloat(c.total_pagado);
+          var metodo   = metodos[c.metodo_pago] || c.metodo_pago;
+          return '<div class="purchase-item fade-in" onclick="openTicketModal(window._comprasCachePerfil[' + i + '])">'
+            + '<div class="purchase-item-row">'
+            + '<div class="purchase-info" style="min-width:0;">'
+            + '<h4 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + safeName + '</h4>'
+            + '<p>' + fechaStr + ' &middot; ' + c.cantidad_boletos + ' boleto(s) &middot; ' + metodo + '</p>'
+            + '</div>'
+            + '<div class="purchase-amount">' + (total === 0 ? 'Gratis' : '$' + total.toFixed(2)) + '<small>MXN</small></div>'
+            + '</div>'
+            + '<span class="purchase-code">' + safeCod + '</span>'
+            + '<div class="purchase-item-hint">Ver boleto &rsaquo;</div>'
+            + '</div>';
+        }).join('');
+      }
+    }
+    // ── INIT ──────────────────────────────────────────────────────────
+    loadEvents();
     document.getElementById('purchase-modal').addEventListener('click', function(e) {
       if (e.target === this) closeModal();
     });
+    document.getElementById('ticket-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeTicketModal();
+    });
 
-    // ─── FUNCIONES (horarios) ────────────────────────────────────────────────────
+    // ── FUNCIONES ─────────────────────────────────────────────────────
     async function loadFechasFunciones() {
       const data = await api(`/eventos/${selectedEvent.id}/funciones`);
       if (!data || !data.success) return;
       allFunciones = data.data.funciones;
-
       const fechasMap = {};
-      const FESTIVOS = ['2026-01-01','2026-02-02','2026-03-16','2026-04-02','2026-04-03',
-        '2026-05-01','2026-09-16','2026-11-02','2026-11-16','2026-12-25'];
-
+      const FESTIVOS = ['2026-01-01','2026-02-02','2026-03-16','2026-04-02','2026-04-03','2026-05-01','2026-09-16','2026-11-02','2026-11-16','2026-12-25'];
       allFunciones.forEach(f => {
-        const d       = new Date(f.fecha_hora);
-        const dia     = d.getDay();
-        const dateStr = d.toISOString().slice(0,10);
+        const d = new Date(f.fecha_hora), dia = d.getDay(), dateStr = d.toISOString().slice(0,10);
         if (dia === 0 || dia === 6 || FESTIVOS.includes(dateStr)) return;
         if (!fechasMap[dateStr]) fechasMap[dateStr] = [];
         fechasMap[dateStr].push(f);
       });
-
-      const sel   = document.getElementById('funcion-fecha');
+      const sel = document.getElementById('funcion-fecha');
       sel.innerHTML = '<option value="">-- Elige una fecha --</option>';
       const dias  = ['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
       const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-
       Object.keys(fechasMap).sort().forEach(dateStr => {
-        const d   = new Date(dateStr + 'T12:00:00');
+        const d = new Date(dateStr + 'T12:00:00');
         const opt = document.createElement('option');
-        opt.value       = dateStr;
+        opt.value = dateStr;
         opt.textContent = `${dias[d.getDay()]} ${d.getDate()} ${meses[d.getMonth()]}`;
         sel.appendChild(opt);
       });
@@ -1045,32 +1300,24 @@
       const fechaSel = document.getElementById('funcion-fecha').value;
       const selHora  = document.getElementById('funcion-hora');
       const dispEl   = document.getElementById('funcion-disponibles');
-      selHora.innerHTML    = '<option value="">-- Elige un horario --</option>';
-      dispEl.textContent   = '';
-      selectedFuncionId    = null;
+      selHora.innerHTML = '<option value="">-- Elige un horario --</option>';
+      dispEl.textContent = ''; selectedFuncionId = null;
       if (!fechaSel) return;
-
-      allFunciones
-        .filter(f => new Date(f.fecha_hora).toISOString().slice(0,10) === fechaSel)
-        .forEach(f => {
-          const hora = new Date(f.fecha_hora).toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
-          const pct  = f.boletos_disponibles / f.capacidad_total;
-          const tag  = f.boletos_disponibles === 0 ? ' — AGOTADA'
-                     : pct < 0.2 ? ` — Quedan ${f.boletos_disponibles}`
-                     : ` — ${f.boletos_disponibles} lugares`;
-          const opt  = document.createElement('option');
-          opt.value       = f.id;
-          opt.textContent = hora + tag;
-          if (f.boletos_disponibles === 0) opt.disabled = true;
-          selHora.appendChild(opt);
-        });
+      allFunciones.filter(f => new Date(f.fecha_hora).toISOString().slice(0,10) === fechaSel).forEach(f => {
+        const hora = new Date(f.fecha_hora).toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+        const pct  = f.boletos_disponibles / f.capacidad_total;
+        const tag  = f.boletos_disponibles === 0 ? ' — AGOTADA' : pct < 0.2 ? ` — Quedan ${f.boletos_disponibles}` : ` — ${f.boletos_disponibles} lugares`;
+        const opt  = document.createElement('option');
+        opt.value = f.id; opt.textContent = hora + tag;
+        if (f.boletos_disponibles === 0) opt.disabled = true;
+        selHora.appendChild(opt);
+      });
     }
 
     function selectFuncion() {
       const sel  = document.getElementById('funcion-hora');
       const disp = document.getElementById('funcion-disponibles');
       selectedFuncionId = sel.value || null;
-
       if (selectedFuncionId) {
         const f = allFunciones.find(f => f.id === selectedFuncionId);
         if (f) {
@@ -1080,9 +1327,7 @@
           document.getElementById('purchase-btn').disabled    = f.boletos_disponibles === 0;
           document.getElementById('purchase-btn').textContent = f.boletos_disponibles === 0 ? 'Funcion agotada' : 'Confirmar compra';
         }
-      } else {
-        disp.textContent = '';
-      }
+      } else { disp.textContent = ''; }
     }
   </script>
 </body>

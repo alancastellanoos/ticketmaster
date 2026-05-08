@@ -1,0 +1,44 @@
+# Dependencias
+node_modules/
+
+# Base de datos local
+database.sqlite
+*.sqlite
+*.db
+
+# Variables de entorno — NUNCA subir al repo
+.env
+.env.local
+.env.production
+
+# AWS / Credenciales
+aws_state.json
+labsuser.pem
+*.pem
+*.key
+Cloud
+SSH
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build / temp
+dist/
+tmp/

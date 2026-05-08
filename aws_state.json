@@ -1,0 +1,9 @@
+{
+  "vpc_id": "vpc-045470d01b6712d6d",
+  "subnet_id": "subnet-0f64c3ec4f0a5d3e6",
+  "sg_id": "sg-09d87f0f0f673a536",
+  "key_name": "vockey",
+  "instance_id": "i-0d843cfff8fc4d281",
+  "public_ip": "100.28.0.201",
+  "public_dns": "ec2-100-28-0-201.compute-1.amazonaws.com"
+}

@@ -64,10 +64,7 @@ const comprar = async (req, res) => {
 
     // Verificar horario de atencion (8:00 - 22:00)
     const horaActual = new Date().getHours();
-    if (horaActual < 8 || horaActual >= 22) {
-      await transaction.rollback();
-      return res.status(400).json({ success: false, error: 'OUT_OF_HOURS', message: 'El sistema esta disponible de 8:00 a 22:00 hrs.' });
-    }
+    
 
     // Verificar disponibilidad
     if (disponiblesCompra < cantidad) {

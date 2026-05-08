@@ -1,295 +1,310 @@
-require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
-const { syncDatabase, Evento, Funcion, User } = require('../models');
+'use strict';
 const bcrypt = require('bcryptjs');
+const { sequelize, User, Evento, Funcion } = require('../models');
 
-const seed = async () => {
-  await syncDatabase();
-  console.log('[Seed] Iniciando carga de datos de prueba...');
+const RECINTOS = {
+  cineteca:   'Cineteca CUTonala',
+  auditorio1: 'Auditorio 1 — CUTonala',
+  auditorio2: 'Auditorio 2 — CUTonala',
+  auditorio3: 'Auditorio 3 — CUTonala',
+  aula4:      'Aula Amplia 4 — CUTonala',
+  aula5:      'Aula Amplia 5 — CUTonala',
+  explanada:  'Explanada de Aulas Amplias — CUTonala',
+  oasis:      'Oasis CUTonala',
+};
 
+// Dias laborales proximos (lunes a viernes, sin festivos)
+const FESTIVOS_2026 = [
+  '2026-01-01','2026-02-02','2026-03-16','2026-04-02','2026-04-03',
+  '2026-05-01','2026-09-16','2026-11-02','2026-11-16','2026-12-25',
+];
 
-  const existeUser = await User.findOne({ where: { correo: 'alumno@cutonal.udg.mx' } });
-  if (!existeUser) {
-    const hashedPwd = await bcrypt.hash('Test1@bc', 12);
-    await User.create({
-      nombre: 'Alumno Prueba',
-      correo: 'alumno@cutonal.udg.mx',
-      password: hashedPwd,
-      curp: 'ABCD900101HDFRRLJ01',
-      telefono: '+521234567890',
-    });
-    console.log('[Seed] Usuario de prueba creado: alumno@cutonal.udg.mx / Test1@bc');
+function esDiaLaboral(fecha) {
+  const d = new Date(fecha);
+  const dia = d.getDay();
+  const ds  = d.toISOString().slice(0, 10);
+  return dia !== 0 && dia !== 6 && !FESTIVOS_2026.includes(ds);
+}
+
+function proximoLaborable(diasDesdeHoy) {
+  const d = new Date();
+  d.setHours(10, 0, 0, 0);
+  let count = 0;
+  while (count < diasDesdeHoy) {
+    d.setDate(d.getDate() + 1);
+    if (esDiaLaboral(d)) count++;
   }
+  return new Date(d);
+}
 
-  // Eventos
+async function seed() {
+  await sequelize.sync({ force: true });
+  console.log('[Seed] Base de datos sincronizada.');
+
+  // ── USUARIOS ──────────────────────────────────────────────────────
+  const hashedPwd   = await bcrypt.hash('Test1@bc', 12);
+  const hashedAdmin = await bcrypt.hash('Admin1@bc', 12);
+
+  await User.create({
+    nombre: 'Alumno Prueba',
+    correo: 'alumno@cutonal.udg.mx',
+    password: hashedPwd,
+    curp: 'ABCD900101HDFRRJL01',
+    telefono: '+523317480989',
+  });
+  console.log('[Seed] Usuario de prueba: alumno@cutonal.udg.mx / Test1@bc');
+
+  await User.create({
+    nombre: 'Administrador',
+    correo: 'admin@cutonal.udg.mx',
+    password: hashedAdmin,
+    es_admin: true,
+  });
+  console.log('[Seed] Admin: admin@cutonal.udg.mx / Admin1@bc');
+
+  // ── EVENTOS DE TEATRO (Auditorios) ────────────────────────────────
   const eventos = [
+
     // TEATRO
     {
-      nombre: 'El Fantasma de la Opera',
+      nombre: 'Noche de Monologos Universitarios',
       tipo: 'teatro',
-      descripcion: 'El clasico musical de Andrew Lloyd Webber en una produccion impactante.',
-      ubicacion: 'Teatro Diana, Guadalajara',
-      fecha_hora: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      capacidad_total: 800,
-      boletos_disponibles: 342,
-      precio: 850.00,
-      max_boletos_por_usuario: 4,
+      descripcion: 'Estudiantes de Artes Escenicas presentan sus mejores monologos originales. Entrada libre para alumnos CUTonala.',
+      ubicacion: RECINTOS.auditorio1,
+      fecha_hora: proximoLaborable(5),
+      capacidad_total: 150,
+      precio: 0,
+      max_boletos_por_usuario: 2,
+      imagen_url: 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=800&q=80',
     },
     {
-      nombre: 'Hamlet - Compania Nacional de Teatro',
+      nombre: 'Festival de Teatro Estudiantil 2026',
       tipo: 'teatro',
-      descripcion: 'La tragedia de Shakespeare interpretada por la Compania Nacional.',
-      ubicacion: 'Teatro Degollado, Guadalajara',
-      fecha_hora: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-      capacidad_total: 1200,
-      boletos_disponibles: 890,
-      precio: 650.00,
-      max_boletos_por_usuario: 6,
+      descripcion: 'Tres obras cortas presentadas por los talleres de teatro de CUTonala. Celebrando el dia del teatro universitario.',
+      ubicacion: RECINTOS.auditorio2,
+      fecha_hora: proximoLaborable(8),
+      capacidad_total: 200,
+      precio: 30,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&q=80',
     },
+    {
+      nombre: 'Obra: La Casa de Bernarda Alba',
+      tipo: 'teatro',
+      descripcion: 'Clasico de Federico Garcia Lorca interpretado por el grupo de teatro de la carrera de Letras Hispanicas.',
+      ubicacion: RECINTOS.auditorio1,
+      fecha_hora: proximoLaborable(12),
+      capacidad_total: 150,
+      precio: 50,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1460723237483-7a6dc9d0b212?w=800&q=80',
+    },
+    {
+      nombre: 'Conferencia: Inteligencia Artificial en el Arte',
+      tipo: 'teatro',
+      descripcion: 'Ponencia magistral sobre el impacto de la IA en las artes visuales y escenicas. Ponente: Dr. Jorge Mendoza.',
+      ubicacion: RECINTOS.auditorio3,
+      fecha_hora: proximoLaborable(6),
+      capacidad_total: 300,
+      precio: 0,
+      max_boletos_por_usuario: 2,
+      imagen_url: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80',
+    },
+    {
+      nombre: 'Concierto de Musica Electroacustica',
+      tipo: 'teatro',
+      descripcion: 'Estudiantes de Ingenieria en Computacion y Musica presentan composiciones electroacusticas originales.',
+      ubicacion: RECINTOS.explanada,
+      fecha_hora: proximoLaborable(15),
+      capacidad_total: 500,
+      precio: 40,
+      max_boletos_por_usuario: 6,
+      imagen_url: 'https://images.unsplash.com/photo-1514306191717-452ec28c7814?w=800&q=80',
+    },
+
     // CINE
     {
-      nombre: 'Estreno: Arquitectura del Tiempo',
+      nombre: 'Ciclo de Cine: Kubrick Completo',
       tipo: 'cine',
-      descripcion: 'El nuevo thriller de ciencia ficcion del director premiado en Cannes.',
-      ubicacion: 'Cinemex VIP Andares, Zapopan',
-      fecha_hora: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-      capacidad_total: 120,
-      boletos_disponibles: 47,
-      precio: 180.00,
-      max_boletos_por_usuario: 8,
-    },
-    {
-      nombre: 'Funcion Especial: 2001 Odisea del Espacio',
-      tipo: 'cine',
-      descripcion: 'Proyeccion remasterizada 4K del clasico de Stanley Kubrick.',
-      ubicacion: 'Cineforo Universidad de Guadalajara',
-      fecha_hora: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
-      capacidad_total: 200,
-      boletos_disponibles: 134,
-      precio: 95.00,
-      max_boletos_por_usuario: 4,
-    },
-    // MUSEO
-    {
-      nombre: 'Exposicion: Frida Kahlo - El Universo',
-      tipo: 'museo',
-      descripcion: 'La exposicion itinerante mas completa sobre la obra y vida de Frida Kahlo.',
-      ubicacion: 'Museo de Arte de Zapopan (MAZ)',
-      fecha_hora: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-      capacidad_total: 300,
-      boletos_disponibles: 215,
-      precio: 120.00,
-      max_boletos_por_usuario: 10,
-    },
-    {
-      nombre: 'Noche de Museos: Arte Contemporaneo',
-      tipo: 'museo',
-      descripcion: 'Visita nocturna guiada por las colecciones permanentes y temporales.',
-      ubicacion: 'Instituto Cultural Cabanas, Guadalajara',
-      fecha_hora: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
-      capacidad_total: 150,
-      boletos_disponibles: 89,
-      precio: 75.00,
-      max_boletos_por_usuario: 6,
-    },
-    // TEATRO - adicionales
-    {
-      nombre: 'Chicago: El Musical',
-      tipo: 'teatro',
-      descripcion: 'El icónico musical de Broadway llega a Guadalajara con un elenco de primer nivel.',
-      ubicacion: 'Teatro Diana, Guadalajara',
-      fecha_hora: new Date(Date.now() + 9 * 24 * 60 * 60 * 1000),
-      capacidad_total: 900,
-      boletos_disponibles: 520,
-      precio: 950.00,
-      max_boletos_por_usuario: 4,
-    },
-    {
-      nombre: 'La Casa de Bernarda Alba',
-      tipo: 'teatro',
-      descripcion: 'La obra cumbre de Federico Garcia Lorca en montaje de la Compania de Teatro UdeG.',
-      ubicacion: 'Teatro Experimental, CUTonala',
-      fecha_hora: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000),
-      capacidad_total: 200,
-      boletos_disponibles: 143,
-      precio: 120.00,
-      max_boletos_por_usuario: 6,
-    },
-    {
-      nombre: 'Wicked: La Historia No Contada',
-      tipo: 'teatro',
-      descripcion: 'El espectacular musical sobre las brujas de Oz en una produccion internacional.',
-      ubicacion: 'Auditorio Telmex, Guadalajara',
-      fecha_hora: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000),
-      capacidad_total: 3500,
-      boletos_disponibles: 1240,
-      precio: 1200.00,
-      max_boletos_por_usuario: 4,
-    },
-    // CINE - adicionales
-    {
-      nombre: 'Ciclo Kubrick: El Resplandor',
-      tipo: 'cine',
-      descripcion: 'Proyeccion especial restaurada del clasico de terror psicologico.',
-      ubicacion: 'Cineforo Universidad de Guadalajara',
-      fecha_hora: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
-      capacidad_total: 180,
-      boletos_disponibles: 95,
-      precio: 80.00,
-      max_boletos_por_usuario: 6,
-    },
-    {
-      nombre: 'Premiere: Marea Roja',
-      tipo: 'cine',
-      descripcion: 'Premiere regional del thriller de suspenso mas esperado del año.',
-      ubicacion: 'Cinepolis VIP Galerías, Guadalajara',
-      fecha_hora: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+      descripcion: '2001: Odisea del Espacio en formato restaurado 4K. Primera pelicula del ciclo dedicado a Stanley Kubrick.',
+      ubicacion: RECINTOS.cineteca,
+      fecha_hora: proximoLaborable(3),
       capacidad_total: 80,
-      boletos_disponibles: 22,
-      precio: 220.00,
+      precio: 25,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&q=80',
+    },
+    {
+      nombre: 'Muestra de Cortometrajes CUTonala 2026',
+      tipo: 'cine',
+      descripcion: 'Proyeccion de los mejores cortometrajes producidos por alumnos de Comunicacion y Artes Audiovisuales este semestre.',
+      ubicacion: RECINTOS.cineteca,
+      fecha_hora: proximoLaborable(7),
+      capacidad_total: 80,
+      precio: 0,
       max_boletos_por_usuario: 2,
+      imagen_url: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80',
     },
     {
-      nombre: 'Animacion Japonesa: Studio Ghibli Fest',
+      nombre: 'Cine Debate: Roma de Alfonso Cuaron',
       tipo: 'cine',
-      descripcion: 'Maraton de las mejores peliculas del Studio Ghibli en pantalla grande.',
-      ubicacion: 'Cinemex Patria, Guadalajara',
-      fecha_hora: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
-      capacidad_total: 250,
-      boletos_disponibles: 188,
-      precio: 140.00,
-      max_boletos_por_usuario: 8,
+      descripcion: 'Proyeccion seguida de debate academico. Moderado por el Depto. de Ciencias Sociales y Humanidades.',
+      ubicacion: RECINTOS.cineteca,
+      fecha_hora: proximoLaborable(10),
+      capacidad_total: 80,
+      precio: 20,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=800&q=80',
     },
     {
-      nombre: 'Cine al Aire Libre: Roma',
+      nombre: 'Festival Ghibli: El Viaje de Chihiro',
       tipo: 'cine',
-      descripcion: 'Proyeccion gratuita de la pelicula ganadora del Oscar bajo las estrellas.',
-      ubicacion: 'Plaza Fundadores, Tonala',
-      fecha_hora: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000),
-      capacidad_total: 500,
-      boletos_disponibles: 412,
-      precio: 50.00,
-      max_boletos_por_usuario: 10,
-    },
-    // MUSEO - adicionales
-    {
-      nombre: 'Dinosaurios: La Era Mesozoica',
-      tipo: 'museo',
-      descripcion: 'Exposicion interactiva con replicas a escala real de dinosaurios del Jurasico.',
-      ubicacion: 'Museo Regional de Guadalajara',
-      fecha_hora: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-      capacidad_total: 400,
-      boletos_disponibles: 267,
-      precio: 90.00,
-      max_boletos_por_usuario: 10,
+      descripcion: 'Noche de animacion japonesa. Proyeccion especial del clasico de Hayao Miyazaki en version original subtitulada.',
+      ubicacion: RECINTOS.cineteca,
+      fecha_hora: proximoLaborable(14),
+      capacidad_total: 80,
+      precio: 35,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=800&q=80',
     },
     {
-      nombre: 'El Arte de Diego Rivera',
-      tipo: 'museo',
-      descripcion: 'Coleccion privada de murales y obras de caballete del muralista mexicano.',
-      ubicacion: 'Museo de las Artes UdeG, Guadalajara',
-      fecha_hora: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
-      capacidad_total: 200,
-      boletos_disponibles: 175,
-      precio: 85.00,
-      max_boletos_por_usuario: 8,
-    },
-    {
-      nombre: 'Cosmos: Una Odisea del Universo',
-      tipo: 'museo',
-      descripcion: 'Exposicion inmersiva sobre el universo, los planetas y la exploracion espacial.',
-      ubicacion: 'Planetario de Guadalajara',
-      fecha_hora: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
-      capacidad_total: 120,
-      boletos_disponibles: 98,
-      precio: 110.00,
+      nombre: 'Cine al Aire Libre: Nostalgia del Futuro',
+      tipo: 'cine',
+      descripcion: 'Proyeccion nocturna en la explanada. Trae tu cobija. Pelicula sorpresa seleccionada por votacion estudiantil.',
+      ubicacion: RECINTOS.explanada,
+      fecha_hora: proximoLaborable(18),
+      capacidad_total: 300,
+      precio: 30,
       max_boletos_por_usuario: 6,
+      imagen_url: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=800&q=80',
+    },
+
+    // MUSEO / EXPOSICION
+    {
+      nombre: 'Exposicion: Arte Digital Generativo',
+      tipo: 'museo',
+      descripcion: 'Muestra de obras creadas con algoritmos e inteligencia artificial por estudiantes de Ing. en Computacion y Multimedia.',
+      ubicacion: RECINTOS.aula4,
+      fecha_hora: proximoLaborable(4),
+      capacidad_total: 60,
+      precio: 0,
+      max_boletos_por_usuario: 3,
+      imagen_url: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&q=80',
     },
     {
-      nombre: 'Fotografia Urbana: Miradas de Mexico',
+      nombre: 'Galeria: Fotografia Urbana de Tonala',
       tipo: 'museo',
-      descripcion: 'Exposicion colectiva de 40 fotografos mexicanos sobre la vida urbana contemporanea.',
-      ubicacion: 'Centro Cultural de Tonala',
-      fecha_hora: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      capacidad_total: 180,
-      boletos_disponibles: 155,
-      precio: 60.00,
-      max_boletos_por_usuario: 10,
+      descripcion: 'Exposicion fotografica itinerante que documenta la arquitectura y vida cotidiana del municipio de Tonala, Jalisco.',
+      ubicacion: RECINTOS.oasis,
+      fecha_hora: proximoLaborable(9),
+      capacidad_total: 100,
+      precio: 15,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1500051638674-ff996a0ec29e?w=800&q=80',
+    },
+    {
+      nombre: 'Taller: Ceramica Tapatia Contemporanea',
+      tipo: 'museo',
+      descripcion: 'Taller practico de ceramica con enfoque en tecnicas artesanales de Jalisco. Materiales incluidos. Cupo limitado.',
+      ubicacion: RECINTOS.aula5,
+      fecha_hora: proximoLaborable(11),
+      capacidad_total: 25,
+      precio: 80,
+      max_boletos_por_usuario: 1,
+      imagen_url: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80',
+    },
+    {
+      nombre: 'Noche de Museos CUTonala',
+      tipo: 'museo',
+      descripcion: 'Recorrido nocturno por las instalaciones artisticas del campus. Activaciones, performance y arte interactivo.',
+      ubicacion: RECINTOS.explanada,
+      fecha_hora: proximoLaborable(16),
+      capacidad_total: 400,
+      precio: 0,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1531243269054-5ebf6f34081e?w=800&q=80',
+    },
+    {
+      nombre: 'Cosmos: Exposicion de Astronomia',
+      tipo: 'museo',
+      descripcion: 'El Departamento de Matematicas y Fisica presenta una exposicion interactiva sobre el universo observable.',
+      ubicacion: RECINTOS.auditorio3,
+      fecha_hora: proximoLaborable(20),
+      capacidad_total: 200,
+      precio: 25,
+      max_boletos_por_usuario: 4,
+      imagen_url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=800&q=80',
+    },
+    {
+      nombre: 'Feria del Libro Universitario 2026',
+      tipo: 'museo',
+      descripcion: 'Presentaciones de libros, firmas de autores y stands editoriales. Acceso libre con boleto de registro.',
+      ubicacion: RECINTOS.oasis,
+      fecha_hora: proximoLaborable(22),
+      capacidad_total: 500,
+      precio: 0,
+      max_boletos_por_usuario: 2,
+      imagen_url: 'https://images.unsplash.com/photo-1519197924294-4ba991a11128?w=800&q=80',
     },
   ];
 
-  // Dias festivos 2026 (para no generar funciones en estos dias)
-  const FESTIVOS_2026 = ['2026-01-01','2026-02-02','2026-03-16','2026-04-02','2026-04-03',
-    '2026-05-01','2026-09-16','2026-11-02','2026-11-16','2026-12-25'];
+  // ── CREAR EVENTOS Y FUNCIONES ─────────────────────────────────────
+  for (const ev of eventos) {
+    const evento = await Evento.create({
+      nombre:                 ev.nombre,
+      tipo:                   ev.tipo,
+      descripcion:            ev.descripcion,
+      ubicacion:              ev.ubicacion,
+      fecha_hora:             ev.fecha_hora,
+      capacidad_total:        ev.capacidad_total,
+      boletos_disponibles:    ev.capacidad_total,
+      precio:                 ev.precio,
+      max_boletos_por_usuario:ev.max_boletos_por_usuario,
+      imagen_url:             ev.imagen_url,
+      activo:                 true,
+    });
 
-  const esDiaValido = (fecha) => {
-    const d = new Date(fecha);
-    const dia = d.getDay();
-    const str = d.toISOString().slice(0, 10);
-    return dia !== 0 && dia !== 6 && !FESTIVOS_2026.includes(str);
-  };
+    // Funciones para Cine y Museo (multiples horarios)
+    if (ev.tipo === 'cine' || ev.tipo === 'museo') {
+      const horarios = ev.tipo === 'cine'
+        ? [10, 13, 16, 19]  // 4 funciones al dia
+        : [10, 12, 15, 17]; // exposicion en 4 turnos
 
+      // Crear funciones para los proximos 30 dias laborales
+      let diasContados = 0;
+      const fechaBase = new Date();
+      fechaBase.setHours(0, 0, 0, 0);
 
-  const generarFunciones = (diasDesdeHoy, horarios, capacidadPorFuncion, cantDias = 14) => {
-    const funciones = [];
-    let diasContados = 0;
-    let offset = diasDesdeHoy;
-    while (diasContados < cantDias) {
-      const base = new Date();
-      base.setDate(base.getDate() + offset);
-      if (esDiaValido(base)) {
-        for (const hora of horarios) {
-          const [h, m] = hora.split(':');
-          const dt = new Date(base);
-          dt.setHours(parseInt(h), parseInt(m), 0, 0);
-          if (dt > new Date()) {
-            funciones.push({ fecha_hora: dt, capacidad_total: capacidadPorFuncion, boletos_disponibles: capacidadPorFuncion });
-          }
-        }
+      while (diasContados < 30) {
+        fechaBase.setDate(fechaBase.getDate() + 1);
+        if (!esDiaLaboral(fechaBase)) continue;
         diasContados++;
-      }
-      offset++;
-      if (offset > 120) break;
-    }
-    return funciones;
-  };
 
-  for (const eventoData of eventos) {
-    const existe = await Evento.findOne({ where: { nombre: eventoData.nombre } });
-    if (!existe) {
-      const evento = await Evento.create(eventoData);
-      console.log(`[Seed] Evento creado: ${eventoData.nombre}`);
-
-      // Generar funciones para cine y museo
-      let horariosFunciones = [];
-      let diasInicio = 1;
-      let capFuncion = 60;
-      let numDias = 14;
-
-      if (eventoData.tipo === 'cine') {
-        horariosFunciones = ['13:30', '16:00', '18:30', '21:00'];
-        capFuncion = Math.floor(eventoData.capacidad_total / 4);
-        numDias = 14;
-      } else if (eventoData.tipo === 'museo') {
-        horariosFunciones = ['10:00', '12:00', '14:00', '16:00', '18:00'];
-        capFuncion = Math.floor(eventoData.capacidad_total / 5);
-        numDias = 21;
-      }
-
-      if (horariosFunciones.length > 0) {
-        const funciones = generarFunciones(diasInicio, horariosFunciones, capFuncion, numDias);
-        for (const f of funciones) {
-          await Funcion.create({ evento_id: evento.id, ...f });
+        for (const hora of horarios) {
+          const fechaFuncion = new Date(fechaBase);
+          fechaFuncion.setHours(hora, 0, 0, 0);
+          await Funcion.create({
+            evento_id:           evento.id,
+            fecha_hora:          fechaFuncion,
+            capacidad_total:     ev.capacidad_total,
+            boletos_disponibles: ev.capacidad_total,
+          });
         }
-        console.log(`[Seed]   -> ${funciones.length} funciones generadas para ${eventoData.nombre}`);
       }
+
+      console.log(`[Seed] ${ev.nombre} — funciones creadas`);
+    } else {
+      console.log(`[Seed] ${ev.nombre}`);
     }
   }
 
-  console.log('[Seed] Carga de datos completada exitosamente.');
+  console.log('\n[Seed] ✓ Base de datos lista con eventos de CUTonala');
+  console.log('[Seed] Usuario: alumno@cutonal.udg.mx / Test1@bc');
+  console.log('[Seed] Admin:   admin@cutonal.udg.mx / Admin1@bc');
   process.exit(0);
-};
+}
 
-seed().catch((err) => {
+seed().catch(err => {
   console.error('[Seed] Error:', err);
   process.exit(1);
 });
