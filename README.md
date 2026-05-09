@@ -1,5 +1,5 @@
 # TicketMaster — Sistema de Venta de Boletos
-**Pruebas de Software — Dr. Gabriel Navarro Salcedo**
+**Pruebas de Software — Computo Sustentable**
 Centro Universitario de Tonalá, Universidad de Guadalajara
 
 ---
